@@ -7,6 +7,10 @@ import android.widget.NumberPicker
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkRequest
+import androidx.work.workDataOf
 import kotlinx.coroutines.*
 import java.text.DecimalFormat
 
@@ -148,5 +152,20 @@ class MainActivity : AppCompatActivity() {
         startButton.visibility = View.VISIBLE
         pauseButton.visibility = View.GONE
         cancelButton.visibility = View.GONE
+    }
+    override fun onStop() {
+        super.onStop()
+
+        // Start the Worker if the timer is running
+        if (timerModel.isRunning) {
+            val timerWorkRequest: WorkRequest = OneTimeWorkRequestBuilder<TimerWorker>()
+                .setInputData(
+                    workDataOf(
+                        KEY_MILLISECONDS_REMAINING to timerModel.remainingMilliseconds
+                    )
+                ).build()
+
+            WorkManager.getInstance(applicationContext).enqueue(timerWorkRequest)
+        }
     }
 }
